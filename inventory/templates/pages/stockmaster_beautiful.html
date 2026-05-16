@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StockMaster — Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --bg: #0c0e14;
+        --surface: #13151e;
+        --card: #181b26;
+        --border: #252836;
+        --border2: #2e3347;
+        --ink: #f0f2f8;
+        --ink2: #8b90a7;
+        --ink3: #555c78;
+        --accent: #6c63ff;
+        --accent2: #8b85ff;
+        --green: #22c55e;
+        --amber: #f59e0b;
+        --red: #ef4444;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+
+      /* ── scrollbar ── */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 3px;
+      }
+
+      /* ── Nav ── */
+      nav {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        height: 58px;
+        padding: 0 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        backdrop-filter: blur(12px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "Syne", sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--accent), #a78bfa);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        color: #fff;
+      }
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nav-btn {
+        background: none;
+        border: 1px solid var(--border2);
+        border-radius: 10px;
+        padding: 7px 10px;
+        color: var(--ink2);
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .nav-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), #a78bfa);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+        font-family: "Syne", sans-serif;
+      }
+      .notif-dot {
+        display: none;
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 7px;
+        height: 7px;
+        background: var(--red);
+        border-radius: 50%;
+        border: 2px solid var(--surface);
+      }
+
+      /* ── Page ── */
+      main {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 32px 24px;
+      }
+
+      /* ── Page header ── */
+      .page-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+      }
+      .page-title {
+        font-family: "Syne", sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1.1;
+      }
+      .page-sub {
+        font-size: 13px;
+        color: var(--ink2);
+        margin-top: 5px;
+      }
+
+      /* ── Stats ── */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+      @media (max-width: 640px) {
+        .stats {
+          grid-template-columns: 1fr;
+        }
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        transition: border-color 0.2s;
+      }
+      .stat:hover {
+        border-color: var(--border2);
+      }
+      .stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+      .stat-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: var(--ink3);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .stat-val {
+        font-family: "Syne", sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--ink);
+        line-height: 1;
+      }
+      .stat-sub {
+        font-size: 11px;
+        color: var(--ink3);
+        margin-top: 3px;
+      }
+
+      /* ── Table card ── */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+      }
+
+      /* ── Toolbar ── */
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        padding: 18px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .search-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 180px;
+      }
+      .search-wrap i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--ink3);
+        font-size: 13px;
+      }
+      .search-wrap input {
+        width: 100%;
+        padding: 9px 12px 9px 36px;
+        background: var(--surface);
+        border: 1px solid var(--border2);
+        border-radius: 12px;
+        font-size: 13px;
+        color: var(--ink);
+        font-family: "DM Sans", sans-serif;
+        outline: none;
+        transition:
+          border 0.2s,
+          box-shadow 0.2s;
+      }
+      .search-wrap input::placeholder {
+        color: var(--ink3);
+      }
+      .search-wrap input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+      }
+
+      .fsel {
+        padding: 9px 12px;
+        background: var(--surface);
+        border: 1px solid var(--border2);
+        border-radius: 12px;
+        font-size: 13px;
+        color: var(--ink);
+        font-family: "DM Sans", sans-serif;
+        outline: none;
+        cursor: pointer;
+        transition: border 0.2s;
+      }
+      .fsel:focus {
+        border-color: var(--accent);
+      }
+      .fsel option {
+        background: var(--card);
+      }
+
+      /* ── Buttons ── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 500;
+        font-family: "DM Sans", sans-serif;
+        cursor: pointer;
+        border: 1px solid var(--border2);
+        background: var(--surface);
+        color: var(--ink2);
+        transition: all 0.15s;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        border-color: var(--border2);
+        color: var(--ink);
+        background: var(--border);
+      }
+      .btn-accent {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .btn-accent:hover {
+        background: var(--accent2);
+        border-color: var(--accent2);
+        color: #fff;
+      }
+      .btn-danger {
+        background: rgba(239, 68, 68, 0.12);
+        color: #fca5a5;
+        border-color: rgba(239, 68, 68, 0.3);
+      }
+      .btn-danger:hover {
+        background: rgba(239, 68, 68, 0.2);
+      }
+      .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+        height: 30px;
+      }
+
+      /* ── Table ── */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      thead tr {
+        background: var(--surface);
+      }
+      th {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink3);
+        padding: 12px 18px;
+        text-align: left;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .sort-btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--ink3);
+        font-size: 11px;
+        padding: 0 3px;
+        vertical-align: middle;
+        transition: color 0.15s;
+      }
+      .sort-btn:hover,
+      .sort-btn.active {
+        color: var(--accent);
+      }
+      td {
+        padding: 13px 18px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .p-name {
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .p-id {
+        font-size: 11px;
+        color: var(--ink3);
+        margin-top: 2px;
+        font-family: "DM Sans", sans-serif;
+      }
+
+      /* ── Badges ── */
+      .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .badge-ok {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+      }
+      .badge-low {
+        background: rgba(245, 158, 11, 0.15);
+        color: #fcd34d;
+      }
+      .badge-out {
+        background: rgba(239, 68, 68, 0.15);
+        color: #fca5a5;
+      }
+      .cat-tag {
+        background: rgba(108, 99, 255, 0.12);
+        color: var(--accent2);
+        font-size: 11px;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-weight: 500;
+      }
+
+      /* ── Action buttons ── */
+      .act-btn {
+        background: none;
+        border: 1px solid var(--border2);
+        border-radius: 9px;
+        padding: 6px 8px;
+        cursor: pointer;
+        color: var(--ink3);
+        font-size: 13px;
+        transition: all 0.15s;
+      }
+      .act-btn.edit:hover {
+        background: rgba(108, 99, 255, 0.15);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .act-btn.del:hover {
+        background: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+      }
+
+      /* ── Empty ── */
+      .empty {
+        padding: 60px;
+        text-align: center;
+        color: var(--ink3);
+      }
+      .empty i {
+        font-size: 40px;
+        display: block;
+        margin-bottom: 14px;
+        opacity: 0.4;
+      }
+      .empty h4 {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink2);
+        margin-bottom: 4px;
+        font-family: "Syne", sans-serif;
+      }
+
+      /* ── Modal ── */
+      .overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(4px);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .overlay.open {
+        display: flex;
+      }
+      .modal {
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 440px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+        animation: slideUp 0.2s ease;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(16px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--border);
+      }
+      .modal-head h3 {
+        font-family: "Syne", sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+      }
+      .close-btn {
+        background: none;
+        border: 1px solid var(--border2);
+        border-radius: 9px;
+        width: 32px;
+        height: 32px;
+        cursor: pointer;
+        color: var(--ink3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        transition: all 0.15s;
+      }
+      .close-btn:hover {
+        border-color: var(--border2);
+        color: var(--ink);
+        background: var(--surface);
+      }
+      .modal-body {
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink2);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+        padding: 10px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border2);
+        border-radius: 12px;
+        font-size: 13px;
+        color: var(--ink);
+        font-family: "DM Sans", sans-serif;
+        outline: none;
+        transition:
+          border 0.2s,
+          box-shadow 0.2s;
+      }
+      .field input::placeholder {
+        color: var(--ink3);
+      }
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+      }
+      .field select option {
+        background: var(--card);
+      }
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .modal-foot {
+        display: flex;
+        gap: 10px;
+        padding: 16px 22px;
+        border-top: 1px solid var(--border);
+      }
+      .modal-foot .btn {
+        flex: 1;
+        justify-content: center;
+      }
+
+      /* ── Confirm ── */
+      .confirm-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(4px);
+        z-index: 110;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .confirm-overlay.open {
+        display: flex;
+      }
+      .confirm-box {
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 340px;
+        padding: 32px 28px;
+        text-align: center;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+        animation: slideUp 0.2s ease;
+      }
+      .warn-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        font-size: 22px;
+        color: #fca5a5;
+      }
+      .confirm-box h4 {
+        font-family: "Syne", sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 8px;
+      }
+      .confirm-box p {
+        font-size: 13px;
+        color: var(--ink2);
+        margin-bottom: 22px;
+        line-height: 1.5;
+      }
+      .confirm-box .btn-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .confirm-box .btn {
+        flex: 1;
+        justify-content: center;
+      }
+
+      /* ── Toast ── */
+      .toast-wrap {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      }
+      .toast {
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.25s;
+        min-width: 220px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .toast i {
+        font-size: 15px;
+      }
+      .toast-ok i {
+        color: var(--green);
+      }
+      .toast-del i {
+        color: var(--red);
+      }
+      .toast-warn i {
+        color: var(--amber);
+      }
+
+      /* ── Pill count ── */
+      .pill-count {
+        background: rgba(108, 99, 255, 0.15);
+        color: var(--accent2);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 20px;
+        margin-left: 6px;
+      }
+
+      /* ── Pagination ── */
+      #pagination-controls {
+        display: flex;
+        gap: 6px;
+        padding: 16px;
+        justify-content: center;
+        border-top: 1px solid var(--border);
+      }
+      .pg-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid var(--border2);
+        background: var(--surface);
+        color: var(--ink2);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.15s;
+        font-family: "Syne", sans-serif;
+        font-weight: 600;
+      }
+      .pg-btn:hover,
+      .pg-btn.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .pg-btn:disabled {
+        opacity: 0.3;
+        cursor: default;
+      }
+
+      @media (max-width: 600px) {
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .hide-mobile {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── NAV ── -->
+    <nav>
+      <div class="brand">
+        <div class="brand-mark"><i class="fa-solid fa-boxes-stacked"></i></div>
+        StockMaster
+      </div>
+      <div class="nav-right">
+        <button
+          class="nav-btn"
+          style="position: relative"
+          title="Notifications"
+          onclick="toast('No new notifications.', 'warn')"
+        >
+          <i class="fa-regular fa-bell"></i>
+          <span class="notif-dot" id="notif-dot"></span>
+        </button>
+        <div class="avatar">JD</div>
+      </div>
+    </nav>
+
+    <main>
+      <!-- ── PAGE HEADER ── -->
+      <div class="page-head">
+        <div>
+          <div class="page-title">Inventory Management</div>
+          <div class="page-sub">
+            Monitor and manage your product stocks efficiently.
+          </div>
+        </div>
+        <button class="btn btn-accent" onclick="openAdd()">
+          <i class="fa-solid fa-plus"></i> Add New Item
+        </button>
+      </div>
+
+      <!-- ── STATS ── -->
+      <div class="stats">
+        <div class="stat">
+          <div
+            class="stat-icon"
+            style="background: rgba(99, 102, 241, 0.15); color: #818cf8"
+          >
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+          <div class="stat-body">
+            <div class="stat-label">Total Items</div>
+            <div class="stat-val" id="s-total">0</div>
+            <div class="stat-sub">Unique SKUs</div>
+          </div>
+        </div>
+        <div class="stat">
+          <div
+            class="stat-icon"
+            style="background: rgba(245, 158, 11, 0.12); color: #fbbf24"
+          >
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div class="stat-body">
+            <div class="stat-label">Needs Reorder</div>
+            <div class="stat-val" id="s-low">0</div>
+            <div class="stat-sub">Low or out of stock</div>
+          </div>
+        </div>
+        <div class="stat">
+          <div
+            class="stat-icon"
+            style="background: rgba(34, 197, 94, 0.12); color: #4ade80"
+          >
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div class="stat-body">
+            <div class="stat-label">Inventory Value</div>
+            <div class="stat-val" id="s-val">$0.00</div>
+            <div class="stat-sub">Total stock valuation</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TABLE CARD ── -->
+      <div class="card">
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="text"
+              id="q"
+              placeholder="Search inventory…"
+              oninput="render()"
+            />
+          </div>
+          <select class="fsel" id="cat-filter" onchange="render()">
+            <option value="">All Categories</option>
+            <option>Electronics</option>
+            <option>Furniture</option>
+            <option>Clothing</option>
+            <option>Accessories</option>
+            <option>Office</option>
+          </select>
+          <select class="fsel" id="stock-filter" onchange="render()">
+            <option value="">All Stock</option>
+            <option value="ok">In Stock</option>
+            <option value="low">Low Stock</option>
+            <option value="out">Out of Stock</option>
+          </select>
+          <button class="btn" onclick="exportCSV()">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span class="hide-mobile">Export CSV</span>
+          </button>
+        </div>
+
+        <!-- Table -->
+        <div style="overflow-x: auto">
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  Product
+                  <button
+                    class="sort-btn"
+                    id="sort-name"
+                    onclick="toggleSort('name')"
+                    title="Sort"
+                  >
+                    <i class="fa-solid fa-sort"></i>
+                  </button>
+                </th>
+                <th>Category</th>
+                <th style="text-align: center">
+                  Stock
+                  <button
+                    class="sort-btn"
+                    id="sort-stock"
+                    onclick="toggleSort('stock')"
+                    title="Sort"
+                  >
+                    <i class="fa-solid fa-sort"></i>
+                  </button>
+                </th>
+                <th>
+                  Price
+                  <button
+                    class="sort-btn"
+                    id="sort-price"
+                    onclick="toggleSort('price')"
+                    title="Sort"
+                  >
+                    <i class="fa-solid fa-sort"></i>
+                  </button>
+                </th>
+                <th class="hide-mobile">Total Value</th>
+                <th style="text-align: right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div id="empty" class="empty" style="display: none">
+            <i class="fa-solid fa-box-archive"></i>
+            <h4>No items found</h4>
+            <p>Try adjusting your filters or add a new item.</p>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div id="pagination-controls"></div>
+      </div>
+    </main>
+
+    <!-- ── ADD / EDIT MODAL ── -->
+    <div class="overlay" id="modal-bg">
+      <div class="modal">
+        <div class="modal-head">
+          <h3 id="modal-title">Add New Item</h3>
+          <button class="close-btn" onclick="closeModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="edit-id" />
+          <div class="field">
+            <label>Product Name</label>
+            <input type="text" id="f-name" placeholder="e.g. Wireless Mouse" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Category</label>
+              <select id="f-cat">
+                <option>Electronics</option>
+                <option>Furniture</option>
+                <option>Clothing</option>
+                <option>Accessories</option>
+                <option>Office</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Price ($)</label>
+              <input
+                type="number"
+                id="f-price"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+              />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Stock Qty</label>
+              <input type="number" id="f-stock" min="0" placeholder="0" />
+            </div>
+            <div class="field">
+              <label>Low Alert At</label>
+              <input type="number" id="f-threshold" min="1" placeholder="10" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-accent" onclick="saveItem()">
+            <i class="fa-solid fa-floppy-disk"></i> Save Item
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONFIRM DELETE ── -->
+    <div class="confirm-overlay" id="confirm-bg">
+      <div class="confirm-box">
+        <div class="warn-icon"><i class="fa-solid fa-trash"></i></div>
+        <h4>Delete Item?</h4>
+        <p id="confirm-msg">This action cannot be undone.</p>
+        <div class="btn-row">
+          <button class="btn" onclick="closeConfirm()">Cancel</button>
+          <button class="btn btn-danger" onclick="confirmAction()">
+            <i class="fa-solid fa-trash"></i> Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TOASTS ── -->
+    <div class="toast-wrap" id="toasts"></div>
+
+    <script>
+      const KEY = "stockmaster_v2";
+      const ITEMS_PER_PAGE = 8;
+
+      const seed = [
+        {
+          id: 1,
+          name: "MacBook Pro M2",
+          category: "Electronics",
+          price: 1999.99,
+          stock: 12,
+          threshold: 10,
+        },
+        {
+          id: 2,
+          name: "Ergonomic Desk Chair",
+          category: "Furniture",
+          price: 299.0,
+          stock: 4,
+          threshold: 10,
+        },
+        {
+          id: 3,
+          name: "Logitech MX Master 3S",
+          category: "Electronics",
+          price: 99.0,
+          stock: 25,
+          threshold: 10,
+        },
+        {
+          id: 4,
+          name: 'Dell 27" 4K Monitor',
+          category: "Electronics",
+          price: 449.5,
+          stock: 8,
+          threshold: 10,
+        },
+        {
+          id: 5,
+          name: "Minimalist Desk Lamp",
+          category: "Office",
+          price: 45.0,
+          stock: 0,
+          threshold: 10,
+        },
+        {
+          id: 6,
+          name: "Standing Desk Pro",
+          category: "Furniture",
+          price: 599.0,
+          stock: 6,
+          threshold: 5,
+        },
+        {
+          id: 7,
+          name: "USB-C Hub 8-in-1",
+          category: "Accessories",
+          price: 49.0,
+          stock: 33,
+          threshold: 10,
+        },
+        {
+          id: 8,
+          name: "Noise-Cancel Headset",
+          category: "Electronics",
+          price: 199.0,
+          stock: 3,
+          threshold: 5,
+        },
+      ];
+
+      let items = JSON.parse(localStorage.getItem(KEY) || "null") || seed;
+      let sortCol = "",
+        sortDir = 1;
+      let page = 1;
+      let pendingDel = null;
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(items));
+        } catch (e) {}
+      }
+      function fmt(n) {
+        return (
+          "$" +
+          Number(n).toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        );
+      }
+
+      function statusOf(i) {
+        if (i.stock === 0) return "out";
+        if (i.stock <= (i.threshold || 10)) return "low";
+        return "ok";
+      }
+      function badge(i) {
+        const s = statusOf(i);
+        const labels = {
+          ok: `${i.stock} Units`,
+          low: `${i.stock} Units`,
+          out: "Out of Stock",
+        };
+        return `<span class="badge badge-${s}">${labels[s]}</span>`;
+      }
+
+      function filtered() {
+        const q = document.getElementById("q").value.toLowerCase();
+        const fc = document.getElementById("cat-filter").value;
+        const fs = document.getElementById("stock-filter").value;
+        return items.filter((i) => {
+          const mq =
+            i.name.toLowerCase().includes(q) ||
+            i.category.toLowerCase().includes(q);
+          const mc = !fc || i.category === fc;
+          const ms =
+            !fs ||
+            (fs === "ok" && statusOf(i) === "ok") ||
+            (fs === "low" && statusOf(i) === "low") ||
+            (fs === "out" && statusOf(i) === "out");
+          return mq && mc && ms;
+        });
+      }
+
+      function render() {
+        let list = filtered();
+
+        if (sortCol) {
+          list.sort((a, b) => {
+            const av =
+              typeof a[sortCol] === "string"
+                ? a[sortCol].toLowerCase()
+                : a[sortCol];
+            const bv =
+              typeof b[sortCol] === "string"
+                ? b[sortCol].toLowerCase()
+                : b[sortCol];
+            return av < bv ? -sortDir : av > bv ? sortDir : 0;
+          });
+        }
+
+        const total = list.length;
+        const pages = Math.ceil(total / ITEMS_PER_PAGE) || 1;
+        if (page > pages) page = pages;
+        const slice = list.slice(
+          (page - 1) * ITEMS_PER_PAGE,
+          page * ITEMS_PER_PAGE,
+        );
+
+        const tb = document.getElementById("tbody");
+        const emp = document.getElementById("empty");
+
+        if (!slice.length) {
+          tb.innerHTML = "";
+          emp.style.display = "block";
+        } else {
+          emp.style.display = "none";
+          tb.innerHTML = slice
+            .map(
+              (i) => `
+      <tr>
+        <td>
+          <div class="p-name">${esc(i.name)}</div>
+          <div class="p-id">#${String(i.id).padStart(5, "0")}</div>
+        </td>
+        <td><span class="cat-tag">${esc(i.category)}</span></td>
+        <td style="text-align:center">${badge(i)}</td>
+        <td style="font-weight:600">${fmt(i.price)}</td>
+        <td class="hide-mobile" style="color:var(--ink3);font-size:12px">${fmt(i.price * i.stock)}</td>
+        <td style="text-align:right">
+          <div style="display:flex;gap:6px;justify-content:flex-end">
+            <button class="act-btn edit" onclick="openEdit(${i.id})" title="Edit">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button class="act-btn del" onclick="askDelete(${i.id})" title="Delete">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `,
+            )
+            .join("");
+        }
+
+        renderPagination(pages);
+        updateStats();
+      }
+
+      function renderPagination(pages) {
+        const pc = document.getElementById("pagination-controls");
+        if (pages <= 1) {
+          pc.innerHTML = "";
+          return;
+        }
+        let html = `<button class="pg-btn" onclick="goPage(${page - 1})" ${page === 1 ? "disabled" : ""}><i class="fa-solid fa-chevron-left" style="font-size:11px"></i></button>`;
+        for (let i = 1; i <= pages; i++)
+          html += `<button class="pg-btn${i === page ? " active" : ""}" onclick="goPage(${i})">${i}</button>`;
+        html += `<button class="pg-btn" onclick="goPage(${page + 1})" ${page === pages ? "disabled" : ""}><i class="fa-solid fa-chevron-right" style="font-size:11px"></i></button>`;
+        pc.innerHTML = html;
+      }
+
+      function goPage(p) {
+        page = p;
+        render();
+      }
+
+      function updateStats() {
+        const low = items.filter((i) => statusOf(i) !== "ok").length;
+        const val = items.reduce((s, i) => s + i.price * i.stock, 0);
+        document.getElementById("s-total").textContent = items.length;
+        document.getElementById("s-low").textContent = low;
+        document.getElementById("s-val").textContent = fmt(val);
+        document.getElementById("notif-dot").style.display =
+          low > 0 ? "block" : "none";
+        document
+          .querySelectorAll(".sort-btn")
+          .forEach((b) => b.classList.remove("active"));
+        if (sortCol)
+          document.getElementById("sort-" + sortCol)?.classList.add("active");
+      }
+
+      function toggleSort(col) {
+        sortCol = sortCol === col ? col : col;
+        if (
+          sortCol === col &&
+          document.getElementById("sort-" + col)?.classList.contains("active")
+        )
+          sortDir *= -1;
+        else sortDir = 1;
+        sortCol = col;
+        render();
+      }
+
+      // ── Modal ──
+      function openAdd() {
+        document.getElementById("edit-id").value = "";
+        document.getElementById("modal-title").textContent = "Add New Item";
+        document.getElementById("f-name").value = "";
+        document.getElementById("f-cat").value = "Electronics";
+        document.getElementById("f-price").value = "";
+        document.getElementById("f-stock").value = "";
+        document.getElementById("f-threshold").value = "10";
+        document.getElementById("modal-bg").classList.add("open");
+        setTimeout(() => document.getElementById("f-name").focus(), 120);
+      }
+
+      function openEdit(id) {
+        const it = items.find((i) => i.id === id);
+        if (!it) return;
+        document.getElementById("edit-id").value = id;
+        document.getElementById("modal-title").textContent = "Edit Item";
+        document.getElementById("f-name").value = it.name;
+        document.getElementById("f-cat").value = it.category;
+        document.getElementById("f-price").value = it.price;
+        document.getElementById("f-stock").value = it.stock;
+        document.getElementById("f-threshold").value = it.threshold || 10;
+        document.getElementById("modal-bg").classList.add("open");
+        setTimeout(() => document.getElementById("f-name").focus(), 120);
+      }
+
+      function closeModal() {
+        document.getElementById("modal-bg").classList.remove("open");
+      }
+      function closeConfirm() {
+        document.getElementById("confirm-bg").classList.remove("open");
+        pendingDel = null;
+      }
+
+      function saveItem() {
+        const name = document.getElementById("f-name").value.trim();
+        const category = document.getElementById("f-cat").value;
+        const price = parseFloat(document.getElementById("f-price").value);
+        const stock = parseInt(document.getElementById("f-stock").value);
+        const threshold =
+          parseInt(document.getElementById("f-threshold").value) || 10;
+        if (!name || isNaN(price) || isNaN(stock)) {
+          toast("Please fill in all required fields.", "warn");
+          return;
+        }
+        const eid = document.getElementById("edit-id").value;
+        if (eid) {
+          const idx = items.findIndex((i) => i.id === +eid);
+          items[idx] = { id: +eid, name, category, price, stock, threshold };
+          toast("Item updated successfully!", "ok");
+        } else {
+          const nid = items.length
+            ? Math.max(...items.map((i) => i.id)) + 1
+            : 1;
+          items.push({ id: nid, name, category, price, stock, threshold });
+          toast("Item added to inventory!", "ok");
+        }
+        save();
+        closeModal();
+        render();
+      }
+
+      function askDelete(id) {
+        const it = items.find((i) => i.id === id);
+        pendingDel = id;
+        document.getElementById("confirm-msg").textContent =
+          `"${it?.name}" will be permanently removed from inventory.`;
+        document.getElementById("confirm-bg").classList.add("open");
+      }
+
+      function confirmAction() {
+        if (pendingDel !== null) {
+          items = items.filter((i) => i.id !== pendingDel);
+          save();
+          render();
+          toast("Item deleted.", "del");
+        }
+        closeConfirm();
+      }
+
+      // ── Export ──
+      function exportCSV() {
+        if (!items.length) {
+          toast("Nothing to export.", "warn");
+          return;
+        }
+        const hdr = [
+          "ID",
+          "Name",
+          "Category",
+          "Price",
+          "Stock",
+          "Low Alert At",
+          "Total Value",
+        ];
+        const rows = items.map((i) =>
+          [
+            i.id,
+            `"${i.name}"`,
+            i.category,
+            i.price.toFixed(2),
+            i.stock,
+            i.threshold,
+            (i.price * i.stock).toFixed(2),
+          ].join(","),
+        );
+        const csv = [hdr.join(","), ...rows].join("\n");
+        const a = Object.assign(document.createElement("a"), {
+          href: "data:text/csv;charset=utf-8," + encodeURIComponent(csv),
+          download: `inventory_${new Date().toISOString().slice(0, 10)}.csv`,
+        });
+        a.click();
+        toast("CSV exported!", "ok");
+      }
+
+      // ── Toast ──
+      let toastTimer;
+      function toast(msg, type = "ok") {
+        const icons = {
+          ok: "fa-circle-check",
+          del: "fa-trash",
+          warn: "fa-triangle-exclamation",
+        };
+        const w = document.getElementById("toasts");
+        const t = document.createElement("div");
+        t.className = `toast toast-${type}`;
+        t.innerHTML = `<i class="fa-solid ${icons[type] || icons.ok}"></i>${msg}`;
+        w.appendChild(t);
+        setTimeout(() => t.classList.add("show"), 10);
+        setTimeout(() => {
+          t.classList.remove("show");
+          setTimeout(() => t.remove(), 300);
+        }, 3200);
+      }
+
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      // Close on backdrop
+      document.getElementById("modal-bg").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+      document.getElementById("confirm-bg").addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeConfirm();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeModal();
+          closeConfirm();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

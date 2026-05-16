@@ -1,0 +1,268 @@
+{% extends "layout/base.html" %} {% block 'content' %}
+
+<div
+  class="min-h-screen bg-linear-to-br from-slate-50 via-slate-100 to-indigo-50 py-10"
+>
+  <div class="max-w-5xl mx-auto px-4">
+    <!-- Page Header -->
+    <div
+      class="mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6"
+    >
+      <div class="flex items-center gap-4">
+        <div
+          class="w-16 h-16 rounded-3xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-200"
+        >
+          <i class="fa-solid fa-box-open text-2xl"></i>
+        </div>
+
+        <div>
+          <h1 class="text-4xl font-bold tracking-tight text-slate-900">
+            Add New Item
+          </h1>
+
+          <p class="text-slate-500 mt-1 text-sm">
+            Create and manage inventory items with ease.
+          </p>
+        </div>
+      </div>
+
+      <!-- Optional Badge -->
+      <div
+        class="bg-white border border-slate-200 rounded-2xl px-5 py-3 shadow-sm"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center"
+          >
+            <i class="fa-solid fa-layer-group"></i>
+          </div>
+
+          <div>
+            <p class="text-xs text-slate-400 uppercase tracking-wide">
+              Inventory Status
+            </p>
+            <h4 class="font-semibold text-slate-800">Active System</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Form Card -->
+    <div
+      class="bg-white/80 backdrop-blur-xl border border-white/50 shadow-2xl shadow-slate-200/50 rounded-4xl overflow-hidden"
+    >
+      <!-- Card Header -->
+      <div
+        class="px-8 py-7 border-b border-slate-100 bg-linear-to-r from-indigo-600 to-violet-600"
+      >
+        <div class="flex items-center gap-4">
+          <div
+            class="w-14 h-14 rounded-2xl bg-white/20 text-white flex items-center justify-center backdrop-blur-md"
+          >
+            <i class="fa-solid fa-plus text-xl"></i>
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-bold text-black">Product Information</h2>
+
+            <p class="text-indigo-100 text-sm mt-1">
+              Fill in the required details for your inventory item.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form method="POST" class="p-8 md:p-10 space-y-8">
+        {% csrf_token %}
+
+        <!-- Product Name -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-3">
+            Product Name
+          </label>
+
+          <div class="relative group">
+            <span
+              class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600 transition"
+            >
+              <i class="fa-solid fa-box"></i>
+            </span>
+
+            <input
+              type="text"
+              name="name"
+              placeholder="e.g. Wireless Mechanical Keyboard"
+              required
+              class="w-full pl-14 pr-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-200 text-slate-800 placeholder:text-slate-400"
+            />
+          </div>
+        </div>
+
+        <!-- Category + Price -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Category -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-3">
+              Category
+            </label>
+
+            <div class="relative">
+              <span
+                class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"
+              >
+                <i class="fa-solid fa-tags"></i>
+              </span>
+
+              <select
+                name="category"
+                class="appearance-none w-full pl-14 pr-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-200 text-slate-700"
+              >
+                <option>Electronics</option>
+                <option>Furniture</option>
+                <option>Clothing</option>
+                <option>Accessories</option>
+                <option>Office</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Price -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-3">
+              Price
+            </label>
+
+            <div class="relative">
+              <span
+                class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold"
+              >
+                $
+              </span>
+
+              <input
+                type="number"
+                name="price"
+                step="0.01"
+                min="0"
+                placeholder="0.00"
+                required
+                class="w-full pl-10 pr-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-200"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Stock + Threshold -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Stock -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-3">
+              Stock Quantity
+            </label>
+
+            <div class="relative">
+              <span
+                class="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400"
+              >
+                <i class="fa-solid fa-cubes"></i>
+              </span>
+
+              <input
+                type="number"
+                name="stock"
+                min="0"
+                placeholder="0"
+                required
+                class="w-full pl-14 pr-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-200"
+              />
+            </div>
+          </div>
+
+          <!-- Threshold -->
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-3">
+              Low Stock Alert
+            </label>
+
+            <div class="relative">
+              <span
+                class="absolute left-5 top-1/2 -translate-y-1/2 text-amber-500"
+              >
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </span>
+
+              <input
+                type="number"
+                name="threshold"
+                min="1"
+                value="10"
+                required
+                class="w-full pl-14 pr-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-200"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-3">
+            Product Description
+          </label>
+
+          <textarea
+            name="description"
+            rows="5"
+            placeholder="Write a short product description..."
+            class="w-full px-5 py-4 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition-all duration-200 resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex flex-col sm:flex-row gap-4 pt-4">
+          <a
+            href="#"
+            class="flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium transition-all duration-200"
+          >
+            <i class="fa-solid fa-arrow-left"></i>
+            Cancel
+          </a>
+
+          <button
+            type="submit"
+            class="flex-1 flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-linear-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold shadow-lg shadow-indigo-200 transition-all duration-200 hover:scale-[1.01]"
+          >
+            <i class="fa-solid fa-floppy-disk"></i>
+            Save Item
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Bottom Tip -->
+    <div
+      class="mt-8 bg-white border border-slate-200 rounded-3xl p-6 shadow-sm"
+    >
+      <div class="flex gap-4 items-start">
+        <div
+          class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0"
+        >
+          <i class="fa-solid fa-lightbulb text-lg"></i>
+        </div>
+
+        <div>
+          <h4 class="font-semibold text-slate-900 text-lg mb-1">
+            Inventory Tip
+          </h4>
+
+          <p class="text-slate-600 leading-relaxed text-sm">
+            Keep your inventory updated regularly to improve stock monitoring,
+            reduce shortages, and generate more accurate reports.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock 'content' %}

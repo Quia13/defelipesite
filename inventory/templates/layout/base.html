@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+    {% load static %}
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="{% static 'images/App-Logo.png' %}"
+    />
+    <link rel="stylesheet" href="{% static 'css/output.css' %}" />
+    <title>Inventory Management System</title>
+  </head>
+  <body class="min-h-screen w-full">
+    {# Main site navigation bar #} {% include './_navbar.html' %}
+
+    <section class="min-h-screen w-full bg-amber-50">
+      {% block content %} {% endblock content %}
+    </section>
+
+    {# Main site footer #} {% include 'layout/footer.html' %}
+  </body>
+</html>
